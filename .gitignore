@@ -1,0 +1,31 @@
+# Dependencies and generated builds
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/coverage/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and runtime data
+**/logs/
+*.log
+hrms-back/storage/
+**/backups/
+
+# Local tooling state
+hrms-back/.cloud-attachments/
+hrms-back/.freebuff/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local workspace archive
+/hrms.zip

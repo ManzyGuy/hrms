@@ -1,0 +1,53 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-kfc_root_dev_password}
+      MARIADB_DATABASE: ${DB_NAME:-kfc_hrms}
+      MARIADB_USER: ${DB_USER:-kfc_hrms_app}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-kfc_dev_password}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-kfc_hrms_app}
+      DB_PASSWORD: ${DB_PASSWORD:-kfc_dev_password}
+      DB_NAME: ${DB_NAME:-kfc_hrms}
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./storage:/app/storage
+
+  web:
+    build: ../hrms-front
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  db_data:
