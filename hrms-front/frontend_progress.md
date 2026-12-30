@@ -140,4 +140,44 @@ echo done
 
 ### Notes / limits
 - Profile correction request UI, announcements composer, and HR employee create/edit forms are not built yet.
-- HR nav is shown to all signed-in users for now; backend permissions still enforce access and the pages show the API error when not allowed.
+- HR nav is now permission-based: each sidebar item appears only when the signed-in user has the matching backend permission in the active company; the HR section appears only when at least one HR permission is present (excluding `organisation.read`, which every standard role has). Route guards (`RequirePermission`) still enforce access on the backend side.
+- MFA enrollment is handled in the sign-in flow (setup key, 6-digit confirmation, recovery codes, "Start over").
+- Route guards: `RequireAuth` redirects unauthenticated users to `/`; `RequirePermission` wraps each HR route and renders `AccessDenied` when permission is missing.
+
+---
+
+## Completed (continued): Priorities 1–6 and authentication/access
+
+### Priority 1: HR approvals inbox
+- **HR Approvals** (`pages/HRApprovals.jsx`) — pending approvals list from `/approvals`, detail view with related request/employee context, approve and reject actions with optional comments, success/error feedback.
+
+### Priority 2: Leave administration
+- **HR Leave Admin** (`pages/HRLeaveAdmin.jsx`) — HR view of leave applications with status filters and pagination; review and approve/reject through the approvals workflow; leave type, policy, holiday and blackout-period management (list/create/edit/deactivate); leave allocation and adjustment workflows with allocation ledger access; improved leave reports filtering.
+
+### Priority 3: Organisation setup editing
+- **Organisation Setup** (`pages/HROrganisation.jsx`) — create/edit/deactivate for branches, departments, designations and employment types; validation errors and deactivation confirmation.
+
+### Priority 4: Announcements management
+- **HR Announcements** (`pages/HRAnnouncements.jsx`) — create/edit announcements, publish and archive actions, draft/published/archived states.
+
+### Priority 5: Notifications
+- **Notifications** (`pages/Notifications.jsx`) — notification menu/page, unread count and details, mark-as-read, mark-all-as-read and dismiss actions.
+
+### Priority 6: Employee lifecycle tools
+- **HR Onboarding Templates** (`pages/HROnboardingTemplates.jsx`) — onboarding template and task management screens.
+- **HR Employee Lifecycle** (`pages/HREmployeeLifecycle.jsx`) — onboarding setup and task completion on employee records, probation review creation/editing and confirmation, employment change request/review, exit record/clearance/exit interview workflows, lifecycle events display.
+- **HR Employee Form** (`pages/HREmployeeForm.jsx`) — create/edit employee records (used by the directory).
+
+### Authentication and access
+- `App.jsx` route guards: `RequireAuth` redirects unauthenticated users to `/`; `RequirePermission` wraps each HR route and renders `AccessDenied` (`components/AccessDenied.jsx`) when permission is missing.
+- `SignIn.jsx` MFA enrollment flow: setup key, 6-digit confirmation, recovery codes, "Start over".
+- `Shell.jsx` HR nav visibility aligned with backend permissions and active company roles (see note above).
+- `AuthContext.jsx` exposes `permissions`, `memberships`, `activeCompany`.
+
+### Routing (current)
+- Employee: `/portal`, `/profile`, `/time-off`, `/documents`, `/announcements`, `/notifications`.
+- HR: `/hr/dashboard`, `/hr/approvals`, `/hr/employees`, `/hr/employees/new`, `/hr/employees/:publicId/edit`, `/hr/leave`, `/hr/leave-reports`, `/hr/organisation`, `/hr/announcements`, `/hr/onboarding-templates`, `/hr/employees/:publicId/lifecycle`.
+
+### Remaining work
+- Attendance and payroll screens (blocked on backend APIs).
+- Employee profile viewing/editing polish, document upload, leave cancellation UX, announcements detail, responsive layouts and accessibility (see `todo.md` "Existing frontend areas to refine").

@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
 import Card from '../components/ui/Card';
-import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import Button from '../components/ui/Button';
 
 export default function Profile() {
-  const { user, memberships } = useAuth();
-  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -121,7 +117,7 @@ export default function Profile() {
               <li key={c.public_id} className="flex items-center gap-gutter-sm">
                 <span className="font-label text-label-md text-on-surface-variant">{c.contact_type}</span>
                 <span className="font-body text-body-md text-on-surface">{c.value}</span>
-                {c.is_primary && <span className="text-xs text-royal-purple">(primary)</span>}
+                {c.is_primary && <span className="font-label text-label-sm text-royal-purple">(primary)</span>}
               </li>
             ))}
           </ul>
@@ -154,7 +150,7 @@ export default function Profile() {
               <li key={b.public_id} className="flex items-center gap-gutter-sm">
                 <span className="font-body text-body-md text-on-surface">{b.bank_name} — {b.account_name}</span>
                 <span className="font-mono text-mono-sm text-on-surface-variant">{b.account_number_masked}</span>
-                {b.is_primary && <span className="text-xs text-royal-purple">(primary)</span>}
+                {b.is_primary && <span className="font-label text-label-sm text-royal-purple">(primary)</span>}
               </li>
             ))}
           </ul>
@@ -188,10 +184,10 @@ export default function Profile() {
           </Button>
         </div>
       ) : (
-        <div>
+        <>
           <Button onClick={startEdit}>Edit</Button>
           {saveError && <Card className="text-error mt-gutter-md">{saveError}</Card>}
-        </div>
+        </>
       )}
     </div>
   );

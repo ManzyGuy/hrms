@@ -1,6 +1,8 @@
 export default function Card({ children, className = '', ...props }) {
+  const base = 'bg-surface-container-lowest border border-outline-variant rounded-lg';
+  const padded = 'p-gutter-lg';
   return (
-    <div className={`bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg ${className}`} {...props}>
+    <div className={`${base} ${padded} ${className}`} {...props}>
       {children}
     </div>
   );

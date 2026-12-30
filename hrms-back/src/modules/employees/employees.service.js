@@ -150,6 +150,7 @@ function serializeEmployeeSummary(employee, assignment, employment) {
     date_of_birth: employee.date_of_birth,
     gender: employee.gender,
     nationality: employee.nationality,
+    is_active: !!employee.is_active,
     current_assignment: serializeCurrentAssignment(assignment),
     current_employment: employment
       ? {

@@ -10,6 +10,9 @@ export async function getCsrf() {
 }
 
 export async function api(method, path, body) {
+  if (!csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    await getCsrf();
+  }
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {

@@ -5,7 +5,7 @@ export default function Input({ type = 'text', value, onChange, placeholder = ''
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface focus:border-royal-purple focus:ring-royal-purple block w-full"
+      className={`field-control ${className}`}
       {...props}
     />
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, BASE_URL } from '../api';
+import { api } from '../api';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -24,9 +24,9 @@ export default function TimeOff() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [cancelError, setCancelError] = useState('');
 
   async function loadData() {
-    setLoading(true);
     const [b, a, d] = await Promise.all([
       api('GET', '/portal/leave/balances'),
       api('GET', '/portal/leave/applications'),
@@ -48,7 +48,14 @@ export default function TimeOff() {
     setLoading(false);
   }
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await loadData();
+      if (cancelled) return;
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const selectedBalance = balances.find((b) => b.leave_type.public_id === form.leave_type_public_id);
 
@@ -76,16 +83,17 @@ export default function TimeOff() {
   }
 
   async function handleCancel(pubId) {
+    setCancelError('');
     const r = await api('POST', `/portal/leave/applications/${pubId}/cancel`);
     if (r.status === 200) loadData();
-    else alert(r.body?.message || 'Cancel failed');
+    else setCancelError(r.body?.message || 'Cancel failed');
   }
 
   if (loading) return <Card>Loading...</Card>;
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-gutter-sm">
         <div>
           <h1 className="font-display text-display-lg text-on-surface">Time Off</h1>
           <p className="font-body text-body-md text-on-surface-variant mt-gutter-xs">Leave balances and requests</p>
@@ -94,6 +102,7 @@ export default function TimeOff() {
       </div>
 
       {error && <Card className="text-error">{error}</Card>}
+      {cancelError && <Card className="text-error">{cancelError}</Card>}
 
       <Card>
         <h2 className="font-title text-title-lg text-on-surface mb-gutter-md">Leave balances</h2>
@@ -104,7 +113,7 @@ export default function TimeOff() {
             {balances.map((b) => (
               <div key={b.public_id} className="border border-outline-variant rounded-DEFAULT p-gutter-md">
                 <p className="font-label text-label-lg text-on-surface">{b.leave_type.name}</p>
-                <p className="font-display text-headline-md text-royal-purple mt-gutter-xs">{b.available_days} days</p>
+                <p className="font-display text-headline-md text-royal-purple mt-gutter-xs tabular-nums">{b.available_days} days</p>
                 <p className="font-body text-body-sm text-on-surface-variant">
                   Allocated {b.allocated_days} · Pending {b.pending_days} · Taken {b.taken_days}
                 </p>
@@ -121,8 +130,8 @@ export default function TimeOff() {
         ) : (
           <ul className="flex flex-col gap-gutter-sm">
             {applications.map((a) => (
-              <li key={a.public_id} className="border-b border-outline-variant pb-gutter-sm last:border-b-0 flex items-center justify-between">
-                <div>
+              <li key={a.public_id} className="border-b border-outline-variant pb-gutter-sm last:border-b-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+                <div className="min-w-0">
                   <p className="font-body text-body-md text-on-surface">
                     {a.leave_type.name} — {a.start_date} to {a.end_date} ({a.total_days} days)
                   </p>
@@ -130,12 +139,12 @@ export default function TimeOff() {
                     {a.reason || 'No reason provided'}
                   </p>
                 </div>
-                <div className="flex items-center gap-gutter-sm">
+                <div className="flex items-center gap-gutter-sm shrink-0">
                   <Badge variant={a.status === 'approved' ? 'success' : a.status === 'rejected' ? 'error' : a.status === 'pending' ? 'warning' : 'neutral'}>
                     {a.status}
                   </Badge>
                   {a.status === 'pending' && (
-                    <Button variant="ghost" onClick={() => handleCancel(a.public_id)}>Cancel</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleCancel(a.public_id)}>Cancel</Button>
                   )}
                 </div>
               </li>
@@ -145,8 +154,8 @@ export default function TimeOff() {
       </Card>
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-gutter-md">
-          <div className="bg-surface-container-lowest rounded-lg p-gutter-xl w-full max-w-[520px] flex flex-col gap-gutter-md max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-inverse-surface/40 flex items-center justify-center z-50 p-gutter-md">
+          <div className="bg-surface-container-lowest rounded-lg p-gutter-xl w-full max-w-[520px] flex flex-col gap-gutter-md max-h-[90vh] overflow-auto shadow-elevated">
             <h2 className="font-display text-headline-md text-on-surface">Apply for Leave</h2>
             {formError && <p className="text-error text-body-sm">{formError}</p>}
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
@@ -155,7 +164,7 @@ export default function TimeOff() {
                 <select
                   value={form.leave_type_public_id}
                   onChange={(e) => setForm({ ...form, leave_type_public_id: e.target.value })}
-                  className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface"
+                  className="field-control"
                   required
                 >
                   <option value="">Select leave type</option>
@@ -172,7 +181,7 @@ export default function TimeOff() {
                   <p className="font-body text-body-sm text-on-surface-variant">No leave balances are allocated to you yet.</p>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-gutter-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div className="flex flex-col gap-gutter-xs">
                   <label className="font-label text-label-lg text-on-surface">Start date</label>
                   <Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} required />
@@ -182,13 +191,13 @@ export default function TimeOff() {
                   <Input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} required />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-gutter-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div className="flex flex-col gap-gutter-xs">
                   <label className="font-label text-label-lg text-on-surface">Start day</label>
                   <select
                     value={form.start_day_type}
                     onChange={(e) => setForm({ ...form, start_day_type: e.target.value })}
-                    className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface"
+                    className="field-control"
                   >
                     <option value="full">Full day</option>
                     <option value="first_half">First half</option>
@@ -200,7 +209,7 @@ export default function TimeOff() {
                   <select
                     value={form.end_day_type}
                     onChange={(e) => setForm({ ...form, end_day_type: e.target.value })}
-                    className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface"
+                    className="field-control"
                   >
                     <option value="full">Full day</option>
                     <option value="first_half">First half</option>
@@ -213,7 +222,7 @@ export default function TimeOff() {
                 <textarea
                   value={form.reason}
                   onChange={(e) => setForm({ ...form, reason: e.target.value })}
-                  className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface p-gutter-sm"
+                  className="textarea-control"
                   rows={3}
                 />
               </div>
@@ -222,7 +231,7 @@ export default function TimeOff() {
                 <select
                   value={form.supporting_document_public_id}
                   onChange={(e) => setForm({ ...form, supporting_document_public_id: e.target.value })}
-                  className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface"
+                  className="field-control"
                 >
                   <option value="">None</option>
                   {documents.map((d) => (

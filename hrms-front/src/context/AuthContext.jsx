@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [memberships, setMemberships] = useState([]);
   const [activeCompany, setActiveCompany] = useState(null);
+  const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   async function refresh() {
@@ -15,15 +16,24 @@ export function AuthProvider({ children }) {
       setUser(r.body.data.user);
       setMemberships(r.body.data.memberships || []);
       setActiveCompany(r.body.data.active_company_id);
+      setPermissions(r.body.data.permissions || []);
     } else {
       setUser(null);
       setMemberships([]);
       setActiveCompany(null);
+      setPermissions([]);
     }
     setLoading(false);
   }
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await refresh();
+      if (cancelled) return;
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   async function login(email, password) {
     await (await import('../api')).getCsrf();
@@ -49,10 +59,11 @@ export function AuthProvider({ children }) {
     setUser(null);
     setMemberships([]);
     setActiveCompany(null);
+    setPermissions([]);
   }
 
   return (
-    <AuthContext.Provider value={{ user, memberships, activeCompany, loading, login, selectCompany, logout, refresh }}>
+    <AuthContext.Provider value={{ user, memberships, activeCompany, permissions, loading, login, selectCompany, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

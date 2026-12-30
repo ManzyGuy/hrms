@@ -88,6 +88,7 @@ class EmployeeModel {
         'employees.gender',
         'employees.marital_status',
         'employees.nationality',
+        'employees.is_active',
         'employees.created_at',
       )
       .orderBy('employees.last_name')

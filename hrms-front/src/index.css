@@ -4,6 +4,99 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global form control classes */
+@layer components {
+  .field-control,
+  .select-control,
+  .textarea-control {
+    @apply w-full rounded-DEFAULT border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-on-surface transition-colors duration-state-change;
+    min-height: 44px;
+  }
+
+  .field-control::placeholder,
+  .textarea-control::placeholder {
+    @apply text-on-surface-variant;
+  }
+
+  .field-control:hover,
+  .select-control:hover,
+  .textarea-control:hover {
+    @apply border-outline;
+  }
+
+  .field-control:focus,
+  .select-control:focus,
+  .textarea-control:focus {
+    @apply border-royal-purple outline-none ring-2 ring-royal-purple/30;
+  }
+
+  .field-control:disabled,
+  .select-control:disabled,
+  .textarea-control:disabled {
+    @apply opacity-60 cursor-not-allowed bg-surface-container;
+  }
+
+  .select-control {
+    @apply appearance-none pr-10 bg-no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%234B4451'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-size: 16px;
+  }
+
+  .textarea-control {
+    min-height: 80px;
+    resize: vertical;
+  }
+}
+
+/* Accessibility: font smoothing */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   font-family: 'Instrument Sans', sans-serif;
+  color: #1E1A21;
+  background-color: #F9F1FA;
+  margin: 0;
+}
+
+/* Balanced heading wrapping */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Focus indicators */
+*:focus-visible {
+  outline: 2px solid #4E1E80;
+  outline-offset: 2px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tabular numerals utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Material Symbols base */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
 }

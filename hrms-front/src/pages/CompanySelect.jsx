@@ -19,7 +19,6 @@ export default function CompanySelect() {
       const ms = r.body.data.memberships || [];
       setMemberships(ms);
       if (ms.length <= 1) {
-        // nothing to pick; go to portal
         navigate('/portal');
       }
     })();
@@ -53,6 +52,9 @@ export default function CompanySelect() {
     <main className="min-h-screen flex flex-col items-center justify-center p-gutter-xl bg-surface-container-low">
       <div className="w-full max-w-[440px] bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
         <header className="flex flex-col items-center text-center gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+          <div className="w-12 h-12 rounded-DEFAULT bg-royal-purple flex items-center justify-center text-on-royal-purple font-display text-title-lg">
+            K
+          </div>
           <h1 className="font-display text-display-lg text-on-surface">Select Company</h1>
           <p className="font-body text-body-md text-on-surface-variant">
             You have access to multiple companies. Choose one to continue.
@@ -73,7 +75,7 @@ export default function CompanySelect() {
               id="company"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
-              className="rounded-DEFAULT border-outline-variant bg-surface-container-lowest font-body text-body-lg text-on-surface focus:border-royal-purple focus:ring-royal-purple"
+              className="field-control"
               required
             >
               <option value="">Choose a company...</option>

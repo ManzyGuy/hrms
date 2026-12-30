@@ -149,7 +149,7 @@ export default function HREmployeeForm() {
           {fields.map((f) => (
             <div key={f.key} className="flex flex-col gap-gutter-xs">
               <label className="font-label text-label-md text-on-surface">
-                {f.label}{f.required ? ' *' : ''}
+                {f.label}{f.required ? ' *': ''}
               </label>
               <Input
                 type={f.type}
@@ -163,7 +163,7 @@ export default function HREmployeeForm() {
             </div>
           ))}
 
-          <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <div className="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-outline-variant">
             <Button type="button" variant="secondary" onClick={() => navigate('/hr/employees')}>
               Cancel
             </Button>

@@ -6,6 +6,7 @@ import env from '../../config/env.js';
 import knex from '../../database/knex.js';
 import AuditLogModel from '../audit/models/AuditLogModel.js';
 import UserModel from '../users/models/UserModel.js';
+import PermissionModel from '../users/models/PermissionModel.js';
 import SessionModel from './models/SessionModel.js';
 import { sessionAuth, sessionAuthAllowMfaPending } from '../../middleware/sessionAuth.js';
 import { sendSuccess } from '../../utils/response.js';
@@ -300,6 +301,13 @@ router.post('/logout', sessionAuthAllowMfaPending, async (req, res) => {
 router.get('/me', sessionAuth, async (req, res) => {
   const { user } = req.auth;
   const memberships = await UserModel.getCompanyMemberships(user.id);
+  const activeCompany = req.auth.session.company_id
+    ? await knex('companies').where({ id: req.auth.session.company_id }).first('public_id')
+    : null;
+  const permissionRows = activeCompany
+    ? await PermissionModel.getUserPermissions(user.id, req.auth.session.company_id)
+    : [];
+  const permissions = [...new Set(permissionRows.map((row) => row.code))];
   return sendSuccess(res, {
     message: 'Current user',
     data: {
@@ -311,9 +319,8 @@ router.get('/me', sessionAuth, async (req, res) => {
         company_code: membership.company_code,
         roles: membership.roles || [],
       })),
-      active_company_id: req.auth.session.company_id
-        ? await knex('companies').where({ id: req.auth.session.company_id }).first('public_id')
-        : null,
+      active_company_id: activeCompany,
+      permissions,
     },
   });
 });
